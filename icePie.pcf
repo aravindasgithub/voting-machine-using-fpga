@@ -1,0 +1,18 @@
+
+set_io -nowarn clk      35
+set_io -nowarn led_rgb_red_n 40
+
+
+set_io -nowarn rx        6 # Not used, but defined
+set_io -nowarn tx        9 # UART Transmit Output
+
+
+set_io -nowarn btn1_n    10 # Input: Vote for Person 1 (Built-in Button)
+set_io -nowarn led_blue_n 11 # Output: Vote confirmation LED for Person 1
+set_io -nowarn led_amber_n 37 # Output: Vote confirmation LED for Person 2
+
+
+set_io -nowarn enc_sw     43 # Input: Show results trigger
+
+
+set_io -nowarn btn2_n     34 # Input: Vote for Person 2

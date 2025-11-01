@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voting Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1>Voting Results Dashboard</h1>
+            <p class="subtitle">Live from Serial Monitor</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="controls">
+            <div class="serial-controls">
+                <label for="baud">Baud</label>
+                <select id="baud" aria-label="Baud rate">
+                    <option value="9600">9600</option>
+                    <option value="19200">19200</option>
+                    <option value="38400">38400</option>
+                    <option value="57600">57600</option>
+                    <option value="115200" selected>115200</option>
+                </select>
+                <button id="btnConnect" class="primary">Connect Serial</button>
+                <button id="btnDisconnect" class="secondary" disabled>Disconnect</button>
+                <span id="serialStatus" class="status">Not connected</span>
+            </div>
+
+            <details class="manual" id="manualPanel">
+                <summary>Manual/Test Input</summary>
+                <div class="manual-row">
+                    <label for="manualLine">Line</label>
+                    <input id="manualLine" type="text" placeholder="e.g. P1=085,p2=086">
+                    <button id="btnInject" class="ghost">Inject</button>
+                    <button id="btnDemo" class="ghost">Start Demo</button>
+                    <button id="btnDemoStop" class="ghost" disabled>Stop Demo</button>
+                </div>
+            </details>
+        </section>
+
+        <section class="scoreboard">
+            <div class="card">
+                <div class="card-title">Totals</div>
+                <div class="totals">
+                    <div class="total">
+                        <div class="label">P1</div>
+                        <div id="p1Value" class="value">0</div>
+                    </div>
+                    <div class="total">
+                        <div class="label">P2</div>
+                        <div id="p2Value" class="value">0</div>
+                    </div>
+                </div>
+                <div class="bars">
+                    <div class="bar">
+                        <div class="bar-label">P1</div>
+                        <div class="bar-track"><div id="barP1" class="bar-fill"></div></div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">P2</div>
+                        <div class="bar-track"><div id="barP2" class="bar-fill alt"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card highlight" id="winnerCard">
+                <div class="card-title">Winner</div>
+                <div id="winnerText" class="winner">—</div>
+                <div id="deltaText" class="delta">—</div>
+            </div>
+        </section>
+
+        <section class="log card">
+            <div class="card-title">Serial Log</div>
+            <pre id="log"></pre>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Built for live vote display. Works best in Chrome/Edge.</div>
+    </footer>
+
+    <script src="./script.js"></script>
+</body>
+</html>
+
+

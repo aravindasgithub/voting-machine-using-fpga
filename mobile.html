@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voting Results - Mobile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --surface: #121a33;
+            --surface-2: #0f1730;
+            --text: #e7ecff;
+            --muted: #a7b3d0;
+            --primary: #4f7cff;
+            --secondary: #7b8ab7;
+            --accent: #2bd4bd;
+            --danger: #ff5c7a;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: linear-gradient(180deg, #0b1020 0%, #0e1430 100%);
+            color: var(--text);
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-weight: 700;
+            font-size: 28px;
+            letter-spacing: 0.3px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .status {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status.connected {
+            border-color: var(--accent);
+            background: rgba(43, 212, 189, 0.1);
+        }
+
+        .status.disconnected {
+            border-color: var(--danger);
+            background: rgba(255, 92, 122, 0.1);
+        }
+
+        .card {
+            background: var(--surface-2);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .card-title {
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 0.2px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .totals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .total {
+            background: rgba(255,255,255,0.03);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .label {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .bars {
+            display: grid;
+            gap: 12px;
+        }
+
+        .bar {
+            display: grid;
+            grid-template-columns: 50px 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .bar-label {
+            color: var(--muted);
+            text-align: right;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .bar-track {
+            background: rgba(255,255,255,0.06);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 16px;
+        }
+
+        .bar-fill {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 300ms ease;
+        }
+
+        .bar-fill.alt {
+            background: var(--accent);
+        }
+
+        .winner-card {
+            text-align: center;
+            padding: 24px 20px;
+        }
+
+        .winner {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .delta {
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .last-update {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .reconnect-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .reconnect-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .header h1 { font-size: 24px; }
+            .value { font-size: 28px; }
+            .winner { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Voting Results</h1>
+            <p class="subtitle">Live Updates</p>
+        </div>
+
+        <div id="status" class="status disconnected">
+            <div>Connecting...</div>
+            <button id="reconnectBtn" class="reconnect-btn" disabled>Reconnect</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Current Totals</div>
+            <div class="totals">
+                <div class="total">
+                    <div class="label">P1</div>
+                    <div id="p1Value" class="value">0</div>
+                </div>
+                <div class="total">
+                    <div class="label">P2</div>
+                    <div id="p2Value" class="value">0</div>
+                </div>
+            </div>
+            <div class="bars">
+                <div class="bar">
+                    <div class="bar-label">P1</div>
+                    <div class="bar-track">
+                        <div id="barP1" class="bar-fill"></div>
+                    </div>
+                </div>
+                <div class="bar">
+                    <div class="bar-label">P2</div>
+                    <div class="bar-track">
+                        <div id="barP2" class="bar-fill alt"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card winner-card">
+            <div class="card-title">Winner</div>
+            <div id="winnerText" class="winner">—</div>
+            <div id="deltaText" class="delta">—</div>
+        </div>
+
+        <div class="last-update">
+            Last updated: <span id="lastUpdate">Never</span>
+        </div>
+    </div>
+
+    <script>
+        const el = {
+            status: document.getElementById('status'),
+            p1Value: document.getElementById('p1Value'),
+            p2Value: document.getElementById('p2Value'),
+            barP1: document.getElementById('barP1'),
+            barP2: document.getElementById('barP2'),
+            winnerText: document.getElementById('winnerText'),
+            deltaText: document.getElementById('deltaText'),
+            lastUpdate: document.getElementById('lastUpdate'),
+            reconnectBtn: document.getElementById('reconnectBtn')
+        };
+
+        let ws = null;
+        let reconnectTimeout = null;
+
+        function updateUI(data) {
+            const { p1, p2, timestamp } = data;
+            
+            el.p1Value.textContent = String(p1).padStart(3, '0');
+            el.p2Value.textContent = String(p2).padStart(3, '0');
+
+            const max = Math.max(1, p1, p2);
+            const w1 = Math.round((p1 / max) * 100);
+            const w2 = Math.round((p2 / max) * 100);
+            
+            el.barP1.style.width = `${w1}%`;
+            el.barP2.style.width = `${w2}%`;
+
+            if (p1 === p2) {
+                el.winnerText.textContent = 'Tie';
+                el.deltaText.textContent = '—';
+            } else if (p1 > p2) {
+                el.winnerText.textContent = 'P1 Wins';
+                el.deltaText.textContent = `Lead by ${p1 - p2}`;
+            } else {
+                el.winnerText.textContent = 'P2 Wins';
+                el.deltaText.textContent = `Lead by ${p2 - p1}`;
+            }
+
+            const updateTime = new Date(timestamp).toLocaleTimeString();
+            el.lastUpdate.textContent = updateTime;
+        }
+
+        function setStatus(connected, message) {
+            el.status.className = `status ${connected ? 'connected' : 'disconnected'}`;
+            el.status.firstElementChild.textContent = message;
+            el.reconnectBtn.disabled = connected;
+        }
+
+        function connect() {
+            if (ws) {
+                ws.close();
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}`;
+            
+            try {
+                ws = new WebSocket(wsUrl);
+                
+                ws.onopen = () => {
+                    setStatus(true, 'Connected');
+                    if (reconnectTimeout) {
+                        clearTimeout(reconnectTimeout);
+                        reconnectTimeout = null;
+                    }
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        updateUI(data);
+                    } catch (err) {
+                        console.error('Failed to parse data:', err);
+                    }
+                };
+
+                ws.onclose = () => {
+                    setStatus(false, 'Disconnected');
+                    ws = null;
+                    
+                    // Auto-reconnect after 3 seconds
+                    if (!reconnectTimeout) {
+                        reconnectTimeout = setTimeout(connect, 3000);
+                    }
+                };
+
+                ws.onerror = (err) => {
+                    console.error('WebSocket error:', err);
+                    setStatus(false, 'Connection Error');
+                };
+
+            } catch (err) {
+                setStatus(false, 'Failed to connect');
+                console.error('Connection error:', err);
+            }
+        }
+
+        function manualReconnect() {
+            if (reconnectTimeout) {
+                clearTimeout(reconnectTimeout);
+                reconnectTimeout = null;
+            }
+            connect();
+        }
+
+        // Event listeners
+        el.reconnectBtn.addEventListener('click', manualReconnect);
+
+        // Initial connection
+        connect();
+
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                // Page hidden, don't reconnect
+            } else {
+                // Page visible, ensure connection
+                if (!ws || ws.readyState === WebSocket.CLOSED) {
+                    connect();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "voting-results-server",
+  "version": "1.0.0",
+  "description": "HTTP server for broadcasting voting results to mobile devices",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  },
+  "keywords": ["voting", "serial", "websocket", "mobile"],
+  "author": "",
+  "license": "MIT"
+}
